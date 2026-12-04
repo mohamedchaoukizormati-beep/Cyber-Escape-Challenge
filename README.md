@@ -60,6 +60,9 @@ Déploiement sur GitHub Pages (optionnel)
 Renommer Cyber_Escape_Challenge.html en index.html
 Dans Settings → Pages, choisir la branche main et le dossier / (root)
 Le jeu sera accessible à l'adresse https://<utilisateur>.github.io/<dépôt>/
+
+
+
 🕹️ Comment jouer
 Ouvrez l'onglet Cyber Escape Challenge.
 Lisez le briefing de la mission.
@@ -67,6 +70,9 @@ Cliquez sur une baie serveur marquée [!] PIRATÉ pour ouvrir son énigme.
 Utilisez les outils intégrés (et les indices si besoin) pour trouver la réponse.
 Validez : une bonne réponse sécurise la baie, une mauvaise coûte un bouclier.
 Sécurisez les 3 baies avant la fin du temps pour gagner !
+
+
+
 📁 Structure du projet
 .
 ├── Cyber_Escape_Challenge.html   # Application complète (HTML + CSS + JS)
