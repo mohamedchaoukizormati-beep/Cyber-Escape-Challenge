@@ -1,0 +1,1892 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TerraPulse // Nuit de l'Info — Cyber Escape Challenge</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            void: '#050a14',
+            abyss: '#0a1324',
+            panel: '#0f1c33',
+            pulseCyan: '#00f0ff',
+            alertRed: '#ff3b5c',
+            secureEmerald: '#10b981',
+            warnAmber: '#f59e0b'
+          },
+          keyframes: {
+            shake: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '20%, 60%': { transform: 'translateX(-6px)' },
+              '40%, 80%': { transform: 'translateX(6px)' }
+            },
+            fadeIn: {
+              '0%': { opacity: '0', transform: 'scale(0.97)' },
+              '100%': { opacity: '1', transform: 'scale(1)' }
+            }
+          },
+          animation: {
+            shake: 'shake 0.35s ease-in-out',
+            fadeIn: 'fadeIn 0.2s ease-out forwards'
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #050a14;
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    .cyber-grid {
+      background-image: 
+        linear-gradient(to right, rgba(0, 240, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 240, 255, 0.035) 1px, transparent 1px);
+      background-size: 30px 30px;
+    }
+
+    .glass-panel {
+      background: rgba(15, 28, 51, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+    }
+
+    .glass-panel-danger {
+      background: rgba(36, 11, 22, 0.84);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 59, 92, 0.42);
+      box-shadow: 0 0 28px rgba(255, 59, 92, 0.12);
+    }
+
+    .glass-panel-secure {
+      background: rgba(9, 32, 27, 0.84);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(16, 185, 129, 0.42);
+      box-shadow: 0 0 28px rgba(16, 185, 129, 0.12);
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #050a14;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e3a5f;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #00f0ff;
+    }
+
+    #soc-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col cyber-grid selection:bg-cyan-500/30 selection:text-cyan-200">
+
+  <!-- ===================================================================== -->
+  <!-- TOP NAVIGATION BAR (Main Platform + Integrated Cyber Escape Tab)      -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 border-b border-cyan-500/20 bg-[#050a14]/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between py-3 gap-3">
+        
+        <!-- Brand Identity -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500/25 to-blue-600/25 border border-cyan-400/40 flex items-center justify-center shadow-lg shadow-cyan-500/10">
+            <svg class="w-6 h-6 text-cyan-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="font-display font-bold text-lg sm:text-xl tracking-tight text-white">TerraPulse</span>
+              <span class="text-[10px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">Nuit de l'Info</span>
+            </div>
+            <p class="text-xs text-slate-400 hidden sm:block">Observatoire Climat & Résilience Énergétique</p>
+          </div>
+        </div>
+
+        <!-- View Switcher Tabs -->
+        <nav class="flex items-center bg-slate-900/95 p-1 rounded-xl border border-slate-700/80" role="tablist">
+          <button id="tab-dashboard" onclick="switchView('dashboard')" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 text-slate-300 hover:text-white">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+            </svg>
+            <span>Tableau de Bord & Réseau</span>
+            <span id="nav-global-badge" class="ml-1 px-2 py-0.5 text-[10px] font-mono font-bold rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/40 animate-pulse">
+              ALERTE INTRUSION
+            </span>
+          </button>
+
+          <button id="tab-escape" onclick="switchView('escape')" class="flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-rose-500/20 to-amber-500/20 text-rose-300 border border-rose-500/40 shadow-sm">
+            <svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+            </svg>
+            <span>Cyber Escape Challenge</span>
+            <span id="nav-progress-pill" class="px-1.5 py-0.5 text-[10px] font-mono rounded-full bg-slate-950/80 text-amber-300 border border-amber-400/30">0/3</span>
+          </button>
+        </nav>
+
+        <!-- Right HUD Controls: Countdown Timer, Integrity Shields, Reset, Sound -->
+        <div class="flex items-center gap-2">
+          <!-- Countdown Timer -->
+          <div id="timer-box" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/95 border border-rose-500/40 font-mono text-xs">
+            <span class="text-slate-400 hidden sm:inline">TEMPS:</span>
+            <span id="countdown-display" class="text-rose-400 font-bold text-sm">04:30</span>
+          </div>
+
+          <!-- Integrity Shields (3 Hearts/Shields) -->
+          <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-900/95 border border-slate-700/80" title="Intégrité du Pare-Feu (3 boucliers)">
+            <span id="shield-1" class="text-cyan-400 text-xs transition-all">🛡️</span>
+            <span id="shield-2" class="text-cyan-400 text-xs transition-all">🛡️</span>
+            <span id="shield-3" class="text-cyan-400 text-xs transition-all">🛡️</span>
+          </div>
+
+          <!-- Reset / New Scenario Button -->
+          <button onclick="resetWithNewScenario(true)" title="Réinitialiser et charger un nouveau scénario aléatoire" class="px-2.5 py-1.5 rounded-xl bg-slate-900/95 border border-slate-700/80 text-xs font-mono text-slate-300 hover:text-cyan-300 hover:border-cyan-500/40 transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+            </svg>
+            <span class="hidden md:inline">Nouveau Défi</span>
+          </button>
+
+          <!-- Audio Toggle -->
+          <button onclick="toggleAudio()" title="Effets sonores" class="p-2 rounded-xl bg-slate-900/95 border border-slate-700/80 text-slate-300 hover:text-cyan-400 transition">
+            <svg id="icon-sound-on" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+            </svg>
+            <svg id="icon-sound-off" class="w-4 h-4 hidden text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-sm w-full px-4 sm:px-0"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 1: MAIN APPLICATION ("Tableau de Bord & Réseau")                 -->
+  <!-- Live telemetry cards & subsystems heal in real-time as enigmas solve! -->
+  <!-- ===================================================================== -->
+  <main id="view-dashboard" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    
+    <!-- Dynamic Incident Status Banner -->
+    <div id="dash-banner" class="glass-panel-danger rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 transition-all duration-500">
+      <div class="flex items-start gap-3.5">
+        <div id="dash-banner-icon" class="p-2.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-400 shrink-0 mt-0.5">
+          <svg class="w-6 h-6 animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="dash-banner-tag" class="px-2 py-0.5 text-[11px] font-mono font-bold uppercase rounded bg-rose-500 text-white">ALERTE CYBER CRITIQUE</span>
+            <h2 id="dash-banner-title" class="font-display font-bold text-base sm:text-lg text-white">Intrusion détectée sur l'infrastructure TerraPulse</h2>
+          </div>
+          <p id="dash-banner-desc" class="text-xs sm:text-sm text-slate-300 mt-1">
+            Plusieurs sous-systèmes critiques affichent des valeurs erratiques suite à une cyberattaque. Basculez vers le <strong class="text-cyan-300">Cyber Escape Challenge</strong> pour résoudre les 3 énigmes et rétablir l'infrastructure.
+          </p>
+        </div>
+      </div>
+
+      <button id="dash-cta-btn" onclick="switchView('escape')" class="w-full lg:w-auto shrink-0 px-5 py-3 rounded-xl font-semibold text-sm bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white shadow-lg shadow-rose-600/25 border border-rose-400/40 flex items-center justify-center gap-2 transition transform hover:scale-[1.02]">
+        <span>Intervenir dans le SOC (2D)</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- 4 Real-Time Telemetry Cards (Cards 2, 3, 4 heal individually when Enigmas 1, 2, 3 are solved!) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Card 0: Baseline Healthy Sensor -->
+      <div class="glass-panel rounded-2xl p-4">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>Capteurs Atmosphériques CO₂</span>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-mono text-[10px]">NOMINAL</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span class="text-2xl font-display font-bold text-white">418 ppm</span>
+          <span class="text-xs text-emerald-400">Stable</span>
+        </div>
+        <div class="mt-3 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+          <div class="h-full bg-emerald-400 w-[76%] rounded-full"></div>
+        </div>
+      </div>
+
+      <!-- Card 1: Linked to Enigma 1 -->
+      <div id="kpi-card-1" class="glass-panel-danger rounded-2xl p-4 transition-all duration-500">
+        <div class="flex items-center justify-between text-xs">
+          <span id="kpi-title-1" class="text-rose-300 font-medium">Passerelle API & Auth</span>
+          <span id="kpi-badge-1" class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-mono text-[10px]">COMPROMIS</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-val-1" class="text-2xl font-mono font-bold text-rose-400">ERR_403</span>
+          <span id="kpi-sub-1" class="text-xs text-rose-300/80">Énigme 1 requise</span>
+        </div>
+        <div class="mt-3 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+          <div id="kpi-bar-1" class="h-full bg-rose-500 w-[30%] rounded-full animate-pulse"></div>
+        </div>
+      </div>
+
+      <!-- Card 2: Linked to Enigma 2 -->
+      <div id="kpi-card-2" class="glass-panel-danger rounded-2xl p-4 transition-all duration-500">
+        <div class="flex items-center justify-between text-xs">
+          <span id="kpi-title-2" class="text-rose-300 font-medium">Télémétrie Réseau</span>
+          <span id="kpi-badge-2" class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-mono text-[10px]">EXFILTRATION</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-val-2" class="text-2xl font-mono font-bold text-rose-400">99.4% BW</span>
+          <span id="kpi-sub-2" class="text-xs text-rose-300/80">Énigme 2 requise</span>
+        </div>
+        <div class="mt-3 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+          <div id="kpi-bar-2" class="h-full bg-amber-500 w-[95%] rounded-full animate-pulse"></div>
+        </div>
+      </div>
+
+      <!-- Card 3: Linked to Enigma 3 -->
+      <div id="kpi-card-3" class="glass-panel-danger rounded-2xl p-4 transition-all duration-500">
+        <div class="flex items-center justify-between text-xs">
+          <span id="kpi-title-3" class="text-rose-300 font-medium">Contrôleur Central</span>
+          <span id="kpi-badge-3" class="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-mono text-[10px]">VERROUILLÉ</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-val-3" class="text-2xl font-mono font-bold text-rose-400">LOCKED</span>
+          <span id="kpi-sub-3" class="text-xs text-rose-300/80">Énigme 3 requise</span>
+        </div>
+        <div class="mt-3 h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+          <div id="kpi-bar-3" class="h-full bg-rose-500 w-[20%] rounded-full"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Regional Infrastructure Nodes Table -->
+    <div class="glass-panel rounded-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-700/60 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 class="font-display font-bold text-white text-base">Supervision des Nœuds Critiques TerraPulse</h3>
+          <p class="text-xs text-slate-400">Chaque énigme résolue dans le Cyber Escape Challenge rétablit un sous-système en direct</p>
+        </div>
+        <span id="dash-scenario-label" class="text-xs font-mono text-cyan-300 bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/30">
+          Scénario actif
+        </span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 font-mono text-[11px] uppercase bg-slate-900/50">
+              <th class="py-3 px-4">Sous-Système</th>
+              <th class="py-3 px-4">Secteur</th>
+              <th class="py-3 px-4">Mesure / Télémétrie</th>
+              <th class="py-3 px-4">État de Sécurité</th>
+            </tr>
+          </thead>
+          <tbody id="dash-nodes-tbody" class="divide-y divide-slate-800/70">
+            <!-- Populated dynamically from active scenario -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VIEW 2: CYBER ESCAPE CHALLENGE (Interactive 2D Control Room + Enigmas) -->
+  <!-- ===================================================================== -->
+  <main id="view-escape" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col gap-5">
+    
+    <!-- Scenario Briefing & 3-Stage Stepper -->
+    <div class="glass-panel rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div class="space-y-1 max-w-2xl">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="scenario-badge" class="px-2.5 py-0.5 text-[11px] font-mono font-bold uppercase tracking-wider rounded-md bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+            SCÉNARIO #1
+          </span>
+          <span class="text-xs font-mono text-slate-400">MISSION D'ÉVASION NUMÉRIQUE • 3 ÉNIGMES INTERCONNECTÉES</span>
+        </div>
+        <h1 id="scenario-title" class="font-display font-bold text-lg sm:text-xl text-white">
+          Opération Barrage Hydro-Nord
+        </h1>
+        <p id="scenario-brief" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          Briefing de mission...
+        </p>
+      </div>
+
+      <!-- 3 Enigma Stage Cards -->
+      <div class="w-full lg:w-auto grid grid-cols-3 gap-2 sm:gap-3 shrink-0">
+        <button onclick="openEnigmaModal(1)" id="step-card-1" class="text-left p-2.5 sm:p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 hover:border-cyan-400 transition group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] font-mono font-bold text-rose-400" id="step-cat-1">01 • WEB</span>
+            <span id="step-dot-1" class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+          </div>
+          <div id="step-name-1" class="text-xs font-semibold text-white group-hover:text-cyan-300 truncate">Terminal 01</div>
+        </button>
+
+        <button onclick="openEnigmaModal(2)" id="step-card-2" class="text-left p-2.5 sm:p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 hover:border-cyan-400 transition group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] font-mono font-bold text-rose-400" id="step-cat-2">02 • RÉSEAU</span>
+            <span id="step-dot-2" class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+          </div>
+          <div id="step-name-2" class="text-xs font-semibold text-white group-hover:text-cyan-300 truncate">Terminal 02</div>
+        </button>
+
+        <button onclick="openEnigmaModal(3)" id="step-card-3" class="text-left p-2.5 sm:p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 hover:border-cyan-400 transition group">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[10px] font-mono font-bold text-rose-400" id="step-cat-3">03 • CRYPTO</span>
+            <span id="step-dot-3" class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+          </div>
+          <div id="step-name-3" class="text-xs font-semibold text-white group-hover:text-cyan-300 truncate">Terminal 03</div>
+        </button>
+      </div>
+    </div>
+
+    <!-- MAIN 2D INTERACTIVE ARENA + TACTICAL SIDEBAR -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+      
+      <!-- 2D Control Room Canvas (8 Cols) -->
+      <div class="lg:col-span-8 glass-panel rounded-2xl p-2 sm:p-3 flex flex-col relative overflow-hidden">
+        <div class="flex items-center justify-between px-2 pb-2 text-xs font-mono text-slate-400">
+          <div class="flex items-center gap-2">
+            <span class="inline-block w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+            <span>SALLE DE CONTRÔLE 2D // NOYAU TERRAPULSE</span>
+          </div>
+          <span class="hidden sm:inline text-slate-400">Cliquez sur une borne [!] pour ouvrir son terminal</span>
+        </div>
+
+        <div id="canvas-container" class="relative w-full h-[360px] sm:h-[445px] rounded-xl overflow-hidden border border-slate-700/80 bg-[#040812]">
+          <canvas id="soc-canvas"></canvas>
+
+          <!-- Bottom Canvas HUD Overlay -->
+          <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+            <div class="px-3 py-1.5 rounded-lg bg-slate-950/85 border border-slate-700/80 text-[11px] font-mono text-slate-300 pointer-events-auto">
+              <span class="text-cyan-400">PILOTAGE 2D :</span> Cliquez sur les terminaux <span class="text-rose-400 font-bold">[!]</span> ou déplacez le drone
+            </div>
+
+            <div class="flex items-center gap-2 pointer-events-auto">
+              <button onclick="resetWithNewScenario(true)" class="px-3 py-1.5 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-cyan-300 border border-cyan-500/40 font-mono text-xs transition">
+                ↻ Changer de Scénario
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Tactical Console & Enigma Launcher (4 Cols) -->
+      <div class="lg:col-span-4 glass-panel rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-4">
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between border-b border-slate-700/70 pb-3">
+            <h2 class="font-display font-bold text-base text-white flex items-center gap-2">
+              <svg class="w-5 h-5 text-cyan-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+              </svg>
+              <span>Énigmes de la Mission</span>
+            </h2>
+            <span id="soc-threat-badge" class="px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-rose-500/20 text-rose-400 border border-rose-500/40">ALERTE ACTIVE</span>
+          </div>
+
+          <!-- 3 Clickable Enigma Cards -->
+          <div id="enigma-cards-list" class="space-y-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Live SOC Event Console -->
+        <div class="bg-[#040812] rounded-xl p-3 border border-slate-800 font-mono text-[11px] space-y-1.5">
+          <div class="text-slate-500 flex justify-between">
+            <span>JOURNAL_SOC // TÉLÉMÉTRIE</span>
+            <span class="text-cyan-500">LIVE</span>
+          </div>
+          <div id="soc-log-feed" class="space-y-1 text-slate-300 max-h-28 overflow-y-auto">
+            <!-- Dynamic logs -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE ENIGMA WORKBENCH MODAL                                    -->
+  <!-- ===================================================================== -->
+  <div id="enigma-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md">
+    <div id="enigma-modal-card" class="glass-panel w-full max-w-3xl max-h-[92vh] rounded-2xl border border-cyan-400/30 shadow-2xl flex flex-col overflow-hidden animate-fadeIn">
+      
+      <!-- Modal Header -->
+      <div class="px-5 py-4 bg-slate-900/95 border-b border-slate-700/80 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span id="modal-category-badge" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+            CATÉGORIE
+          </span>
+          <h3 id="modal-title" class="font-display font-bold text-base sm:text-lg text-white">Titre de l'Énigme</h3>
+        </div>
+        <button onclick="closeEnigmaModal()" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" aria-label="Fermer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Interactive Content -->
+      <div id="modal-body" class="p-5 overflow-y-auto space-y-5 text-sm text-slate-200">
+        <!-- Injected dynamically -->
+      </div>
+
+      <!-- Modal Footer: Progressive Hints + Answer Validation -->
+      <div class="px-5 py-4 bg-slate-900/95 border-t border-slate-700/80 space-y-3">
+        <div id="modal-hint-box" class="hidden p-3 rounded-xl bg-amber-500/10 border border-amber-400/30 text-xs text-amber-200 font-mono space-y-1"></div>
+
+        <form id="enigma-submit-form" onsubmit="handleSolutionSubmit(event)" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <button type="button" onclick="revealNextHint()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-mono text-xs font-semibold transition shrink-0 flex items-center justify-center gap-1.5">
+            <span>💡 Indice (<span id="hint-count">0/2</span>)</span>
+          </button>
+
+          <div class="relative flex-1">
+            <input 
+              type="text" 
+              id="solution-input" 
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="Saisissez le code ou la clé trouvée..." 
+              class="w-full px-4 py-2.5 rounded-xl bg-[#040812] border border-slate-600 focus:border-cyan-400 focus:ring-2 focus:ring-cyan-400/20 outline-none font-mono text-sm text-cyan-200 placeholder-slate-500"
+            />
+          </div>
+
+          <button type="submit" id="validate-btn" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 transition shrink-0">
+            Vérifier la Réponse
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- END-OF-MISSION OVERLAY MODAL (WIN OR LOSE + AUTO/MANUAL RESET)        -->
+  <!-- ===================================================================== -->
+  <div id="endgame-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md">
+    <div id="endgame-card" class="glass-panel-secure w-full max-w-xl rounded-3xl p-6 sm:p-8 text-center space-y-5 relative overflow-hidden animate-fadeIn">
+      
+      <div id="endgame-icon" class="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-400 shadow-lg">
+        <!-- Icon injected dynamically -->
+      </div>
+
+      <div class="space-y-1.5">
+        <span id="endgame-badge" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
+          ÉVASION NUMÉRIQUE RÉUSSIE
+        </span>
+        <h2 id="endgame-title" class="font-display font-bold text-2xl sm:text-3xl text-white">
+          Système TerraPulse Restauré !
+        </h2>
+        <p id="endgame-desc" class="text-sm text-slate-300">
+          Vous avez résolu les 3 énigmes et neutralisé l'intrusion avant la fin du compte à rebours.
+        </p>
+      </div>
+
+      <!-- Mission Stats Grid -->
+      <div class="grid grid-cols-3 gap-3 bg-slate-950/70 p-4 rounded-2xl border border-slate-700/70 font-mono">
+        <div>
+          <div class="text-[11px] text-slate-400">TEMPS RESTANT</div>
+          <div id="endgame-time" class="text-lg font-bold text-cyan-300 mt-0.5">02:15</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-400">INTÉGRITÉ</div>
+          <div id="endgame-integrity" class="text-lg font-bold text-emerald-400 mt-0.5">3 / 3</div>
+        </div>
+        <div>
+          <div class="text-[11px] text-slate-400">SCÉNARIO</div>
+          <div id="endgame-scenario" class="text-sm font-bold text-amber-300 mt-1 truncate">Hydro-Nord</div>
+        </div>
+      </div>
+
+      <!-- Action Buttons: Inspect Restored Dashboard OR Reset into a Brand New Scenario -->
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
+        <button id="endgame-dash-btn" onclick="closeEndgameAndOpenDashboard()" class="flex-1 px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-cyan-500/40 font-semibold text-sm transition">
+          Voir le Tableau de Bord
+        </button>
+        <button onclick="resetWithNewScenario(true)" class="flex-1 px-5 py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-emerald-500 hover:from-cyan-400 hover:to-emerald-400 text-slate-950 font-bold text-sm shadow-lg shadow-emerald-500/20 transition">
+          🔄 Rejouer (Nouveau Scénario)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT ENGINE: SCENARIOS, TOOLS, WIN/LOSE LOOP & 2D CANVAS        -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. MULTI-SCENARIO REPOSITORY (3 Distinct, Replayable Escape Missions)
+    // Pure narrative cybersecurity enigmas (tokens, ports, PINs, commands)
+    // =========================================================================
+    const SCENARIOS = [
+      {
+        id: 'hydro',
+        shortName: 'Hydro-Nord',
+        badge: 'SCÉNARIO A • ÉNERGIE HYDRAULIQUE',
+        title: 'Opération Barrage Hydro-Nord',
+        brief: "Des pirates ont pris le contrôle des vannes du barrage Hydro-Nord et saturent le réseau électrique. Extrayez le code d'accès technicien, bloquez le port d'exfiltration réseau et déchiffrez la commande d'ouverture d'urgence.",
+        subsystems: [
+          { name: 'Portail Vannes Hydro-01', sector: 'Barrage Nord', badVal: 'ERR_403 (Intrusion)', goodVal: '142.8 MW • Nominal', badMetric: 'AUTH_BYPASS', goodMetric: '142.8 MW' },
+          { name: 'Télémétrie Débit Eau', sector: 'Conduite Forcée', badVal: '99.4% Saturation', goodVal: '310 m³/s • TLS 1.3', badMetric: 'PORT 8443!', goodMetric: '310 m³/s' },
+          { name: 'Contrôleur Turbine #04', sector: 'Salle Machines', badVal: 'VERROUILLÉ (César)', goodVal: 'Déverrouillé • Actif', badMetric: 'LOCKED', goodMetric: 'ACTIF' }
+        ],
+        enigmas: [
+          {
+            id: 1,
+            shortCat: '01 • WEB',
+            category: 'WEB SECURITY & INSPECTION',
+            name: 'Portail Technicien',
+            title: 'Énigme 1 — Faille de Débogage sur le Portail Barrage',
+            shortDesc: 'Inspectez les en-têtes HTTP et décodez le jeton Base64 oublié.',
+            acceptedAnswers: ['TURBINE-774'],
+            placeholder: 'Ex: TURBINE-...',
+            hints: [
+              "Indice 1 : L'administrateur a laissé un en-tête 'X-Maintenance-Token' encodé en Base64 dans la réponse du serveur.",
+              "Indice 2 : Utilisez le décodeur Base64 intégré sur 'VFVSQklORS03NzQ=' pour révéler le code d'accès technicien."
+            ],
+            renderHTML: () => `
+              <div class="space-y-4">
+                <p class="text-slate-300 leading-relaxed">
+                  L'accès normal au contrôleur du <strong class="text-cyan-300">Barrage Hydro-Nord</strong> est bloqué. Cependant, le serveur web tourne encore en mode diagnostic et expose un jeton de secours dans ses en-têtes HTTP. Décodez ce jeton pour récupérer l'identifiant technicien.
+                </p>
+                <div class="rounded-xl bg-[#040812] border border-slate-700/80 overflow-hidden font-mono text-xs">
+                  <div class="px-3.5 py-2 bg-slate-900 border-b border-slate-800 flex items-center justify-between text-slate-400">
+                    <span>HTTP/1.1 401 Unauthorized — /hydro/admin/gate</span>
+                    <span class="text-amber-400">mode: debug-hydro</span>
+                  </div>
+                  <pre class="p-3.5 text-slate-300 overflow-x-auto leading-relaxed"><code><span class="text-cyan-400">Server:</span> TerraPulse-Gateway/3.1
+<span class="text-amber-300">X-Maintenance-Token:</span> <span class="bg-amber-500/20 text-amber-200 px-1.5 py-0.5 rounded select-all">VFVSQklORS03NzQ=</span>
+<span class="text-slate-500">&lt;!-- Note interne : Désactiver le token Base64 après maintenance des vannes --&gt;</span>
+{ "error": "Session opérateur expirée", "gate": "HYDRO-NORD-01" }</code></pre>
+                </div>
+
+                <!-- Interactive Base64 Tool -->
+                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-cyan-500/25 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-mono font-bold text-cyan-300">🛠️ OUTIL SOC : DÉCODEUR BASE64</span>
+                    <button type="button" onclick="setToolInput('b64-in', 'VFVSQklORS03NzQ=', runB64)" class="text-[11px] font-mono text-cyan-400 hover:underline">
+                      Charger le jeton intercepté
+                    </button>
+                  </div>
+                  <div class="flex flex-col sm:flex-row gap-2">
+                    <input id="b64-in" type="text" placeholder="Collez la chaîne Base64..." oninput="runB64()" class="flex-1 px-3 py-2 rounded-lg bg-[#040812] border border-slate-700 font-mono text-xs text-white outline-none focus:border-cyan-400" />
+                    <div class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-emerald-400 flex items-center min-w-[170px]">
+                      <span id="b64-out">Résultat...</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `
+          },
+          {
+            id: 2,
+            shortCat: '02 • RÉSEAU',
+            category: 'NETWORK SECURITY (ANALYSE PCAP)',
+            name: 'Sonde Réseau #02',
+            title: 'Énigme 2 — Détection du Port d\'Exfiltration',
+            shortDesc: 'Analysez les paquets capturés pour isoler le port TCP suspect.',
+            acceptedAnswers: ['8443'],
+            placeholder: 'Numéro de port TCP (4 chiffres)',
+            hints: [
+              "Indice 1 : Les capteurs légitimes communiquent uniquement vers le serveur interne 10.10.0.5 sur le port 443.",
+              "Indice 2 : Inspectez le paquet #408 vers l'IP externe 198.51.100.77 : il utilise le port TCP 8443."
+            ],
+            renderHTML: () => `
+              <div class="space-y-4">
+                <p class="text-slate-300 leading-relaxed">
+                  Un flux clandestin sature la liaison du barrage. Cliquez sur les paquets capturés ci-dessous pour identifier le <strong class="text-amber-300">numéro de port TCP externe</strong> utilisé par l'intrus pour exfiltrer les données.
+                </p>
+                <div class="rounded-xl bg-[#040812] border border-slate-700/80 overflow-hidden font-mono text-xs">
+                  <table class="w-full text-left border-collapse">
+                    <thead>
+                      <tr class="bg-slate-900 text-slate-400 border-b border-slate-800 text-[11px]">
+                        <th class="py-2 px-3">Pkt</th>
+                        <th class="py-2 px-3">Source</th>
+                        <th class="py-2 px-3">Destination : Port</th>
+                        <th class="py-2 px-3">Protocole</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-800/70">
+                      <tr onclick="showPktDetail('Paquet #406 : Flux télémétrie interne chiffré (TLS 1.3) vers 10.10.0.5:443. Trafic normal.', false)" class="cursor-pointer hover:bg-slate-800/60">
+                        <td class="py-2 px-3 text-slate-400">406</td>
+                        <td class="py-2 px-3 text-cyan-300">10.10.2.14</td>
+                        <td class="py-2 px-3 text-slate-300">10.10.0.5:443</td>
+                        <td class="py-2 px-3 text-emerald-400">TLSv1.3</td>
+                      </tr>
+                      <tr onclick="showPktDetail('⚠️ Paquet #408 : Connexion sortante non autorisée vers 198.51.100.77 sur le PORT TCP 8443 — Extraction des schémas de vannes !', true)" class="cursor-pointer bg-rose-950/20 hover:bg-rose-950/40">
+                        <td class="py-2 px-3 text-rose-400 font-bold">408</td>
+                        <td class="py-2 px-3 text-amber-300">10.10.2.14</td>
+                        <td class="py-2 px-3 text-rose-400 font-bold">198.51.100.77:8443</td>
+                        <td class="py-2 px-3 text-rose-400">TCP [PSH,ACK]</td>
+                      </tr>
+                      <tr onclick="showPktDetail('Paquet #409 : Synchronisation horaire NTP interne sur port 123. Trafic normal.', false)" class="cursor-pointer hover:bg-slate-800/60">
+                        <td class="py-2 px-3 text-slate-400">409</td>
+                        <td class="py-2 px-3 text-cyan-300">10.10.2.15</td>
+                        <td class="py-2 px-3 text-slate-300">10.10.0.2:123</td>
+                        <td class="py-2 px-3 text-emerald-400">NTP</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div id="pkt-box" class="p-3 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-slate-300">
+                  Cliquez sur une ligne du tableau PCAP ci-dessus pour inspecter le paquet.
+                </div>
+              </div>
+            `
+          },
+          {
+            id: 3,
+            shortCat: '03 • CRYPTO',
+            category: 'CRYPTOGRAPHY (CHIFFREMENT CÉSAR)',
+            name: 'Vanne Principale',
+            title: 'Énigme 3 — Déchiffrement de la Commande d\'Urgence',
+            shortDesc: 'Inversez le décalage alphabétique (+4) pour libérer la vanne.',
+            acceptedAnswers: ['OUVRIR-VANNE-04'],
+            placeholder: 'Ex: OUVRIR-...',
+            hints: [
+              "Indice 1 : Le module de verrouillage a décalé chaque lettre de +4 positions dans l'alphabet (A → E).",
+              "Indice 2 : Faites glisser le curseur de déchiffrement sur -4 pour lire 'OUVRIR-VANNE-04'."
+            ],
+            renderHTML: () => `
+              <div class="space-y-4">
+                <p class="text-slate-300 leading-relaxed">
+                  Pour relâcher la pression du barrage, vous devez envoyer la commande d'urgence au contrôleur. Le programme pirate l'a chiffrée avec un décalage de <strong class="text-amber-300">+4 lettres</strong> :
+                  <code class="px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 font-mono font-bold">SYZVMV-ZERRI-04</code>
+                </p>
+                <div class="p-4 rounded-xl bg-slate-900/90 border border-cyan-500/25 space-y-3">
+                  <div class="flex items-center justify-between text-xs font-mono">
+                    <span class="text-cyan-300 font-bold">🔐 ROUE DE DÉCHIFFREMENT CÉSAR</span>
+                    <span class="text-amber-300">Décalage : <strong id="caesar-val">0</strong></span>
+                  </div>
+                  <input type="range" min="-13" max="13" value="0" oninput="runCaesar('SYZVMV-ZERRI-04', this.value)" class="w-full accent-cyan-400 cursor-pointer" />
+                  <div class="p-3 rounded-lg bg-[#040812] border border-slate-700 flex items-center justify-between font-mono">
+                    <span class="text-xs text-slate-400">COMMANDE EN CLAIR :</span>
+                    <span id="caesar-out" class="text-sm sm:text-base font-bold text-emerald-400 select-all">SYZVMV-ZERRI-04</span>
+                  </div>
+                </div>
+              </div>
+            `
+          }
+        ]
+      },
+
+      {
+        id: 'satellite',
+        shortName: 'Solis-9',
+        badge: 'SCÉNARIO B • SATELLITE CLIMATIQUE',
+        title: 'Alerte Orbitale Satellite Solis-9',
+        brief: "Le satellite d'observation climatique Solis-9 dévie de son orbite suite à un détournement de télémétrie. Retrouvez l'indicatif de l'opérateur dans les logs forensiques, calculez le PIN de sécurité et déchiffrez la directive XOR.",
+        subsystems: [
+          { name: 'Journal Forensique Solis-9', sector: 'Station Sol', badVal: 'LOG_CORROMPU', goodVal: 'Intégrité Vérifiée', badMetric: 'TRACE_HEX', goodMetric: 'VERIFIED' },
+          { name: 'Module Propulseurs', sector: 'Orbite Basse', badVal: 'Dérive +2.4°', goodVal: '0.00° • Stabilisé', badMetric: 'PIN_LOCK', goodMetric: '0.00°' },
+          { name: 'Liaison Descendante', sector: 'Antenne Sud', badVal: 'Flux XOR Brouillé', goodVal: 'Liaison Claire • 100%', badMetric: 'XOR_ERR', goodMetric: '100%' }
+        ],
+        enigmas: [
+          {
+            id: 1,
+            shortCat: '01 • FORENSICS',
+            category: 'DIGITAL FORENSICS (LOGS & HEX)',
+            name: 'Boîte Noire Solis',
+            title: 'Énigme 1 — Extraction de l\'Indicatif Opérateur',
+            shortDesc: 'Convertissez la signature hexadécimale cachée dans le dump mémoire.',
+            acceptedAnswers: ['ORION-ALPHA'],
+            placeholder: 'Ex: ORION-...',
+            hints: [
+              "Indice 1 : L'entrée [0x004F] du journal contient une chaîne encodée en Hexadécimal.",
+              "Indice 2 : Utilisez le convertisseur Hex → ASCII ci-dessous sur '4F52494F4E2D414C504841' pour obtenir 'ORION-ALPHA'."
+            ],
+            renderHTML: () => `
+              <div class="space-y-4">
+                <p class="text-slate-300 leading-relaxed">
+                  L'attaquant a effacé les sessions actives du satellite <strong class="text-cyan-300">Solis-9</strong>, mais une trace mémoire en hexadécimal subsiste dans la boîte noire. Convertissez cette empreinte en texte ASCII pour retrouver l'indicatif de l'opérateur légitime.
+                </p>
+                <div class="rounded-xl bg-[#040812] border border-slate-700/80 p-3.5 font-mono text-xs text-slate-300 space-y-1">
+                  <div class="text-slate-500">// DUMP MÉMOIRE SOLIS-9 (Secteur 0x004F)</div>
+                  <div>[00:14:02] WARN: Override command received from unknown origin</div>
+                  <div>[00:14:03] DUMP_HEX_OPERATOR: <span class="bg-amber-500/20 text-amber-200 px-1.5 py-0.5 rounded select-all">4F52494F4E2D414C504841</span></div>
+                  <div>[00:14:05] STATUS: Thruster control locked</div>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-cyan-500/25 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-mono font-bold text-cyan-300">🛠️ CONVERTISSEUR HEXADÉCIMAL → ASCII</span>
+                    <button type="button" onclick="setToolInput('hex-in', '4F52494F4E2D414C504841', runHex)" class="text-[11px] font-mono text-cyan-400 hover:underline">
+                      Importer DUMP_HEX_OPERATOR
+                    </button>
+                  </div>
+                  <div class="flex flex-col sm:flex-row gap-2">
+                    <input id="hex-in" type="text" placeholder="Ex: 4F52494F4E..." oninput="runHex()" class="flex-1 px-3 py-2 rounded-lg bg-[#040812] border border-slate-700 font-mono text-xs text-white outline-none focus:border-cyan-400" />
+                    <div class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-emerald-400 flex items-center min-w-[170px]">
+                      <span id="hex-out">Texte ASCII...</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `
+          },
+          {
+            id: 2,
+            shortCat: '02 • REVERSE',
+            category: 'REVERSE ENGINEERING (LOGIQUE CODE)',
+            name: 'Verrou Propulseur',
+            title: 'Énigme 2 — Rétro-Ingénierie du PIN de Sécurité',
+            shortDesc: 'Analysez la fonction de vérification pour trouver le code PIN à 4 chiffres.',
+            acceptedAnswers: ['4912'],
+            placeholder: 'Code PIN à 4 chiffres',
+            hints: [
+              "Indice 1 : Lisez attentivement les trois conditions mathématiques : d1 + d2 == 13, d3 == 1, et d4 == d1 - 2.",
+              "Indice 2 : Si d1 = 4, alors d2 = 9 (4+9=13), d3 = 1, et d4 = 2 (4-2=2). Le PIN est 4912."
+            ],
+            renderHTML: () => `
+              <div class="space-y-4">
+                <p class="text-slate-300 leading-relaxed">
+                  Le micrologiciel des propulseurs exige un <strong class="text-cyan-300">PIN à 4 chiffres</strong>. Déduisez la combinaison valide à partir du code décompilé ci-dessous et testez-la dans le simulateur.
+                </p>
+                <div class="rounded-xl bg-[#040812] border border-slate-700/80 p-3.5 font-mono text-xs text-slate-300">
+                  <pre class="overflow-x-auto leading-relaxed"><code><span class="text-purple-400">function</span> <span class="text-cyan-300">checkThrusterPin</span>(pin) {
+  <span class="text-slate-500">// pin est une chaîne de 4 chiffres : [d1, d2, d3, d4]</span>
+  <span class="text-purple-400">if</span> (pin.length !== 4) <span class="text-purple-400">return false</span>;
+  <span class="text-purple-400">return</span> (d1 === 4) && (d1 + d2 === 13) && (d3 === 1) && (d4 === d1 - 2);
+}</code></pre>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-cyan-500/25 flex flex-col sm:flex-row items-center gap-3">
+                  <span class="text-xs font-mono text-cyan-300 font-bold">⚙️ TESTEUR DE PIN :</span>
+                  <input id="pin-test-in" type="text" maxlength="4" placeholder="0000" oninput="testPinLogic(this.value)" class="w-28 px-3 py-1.5 rounded-lg bg-[#040812] border border-slate-700 font-mono text-sm text-center text-white outline-none focus:border-cyan-400" />
+                  <span id="pin-test-out" class="text-xs font-mono text-slate-400">Entrez 4 chiffres pour tester la fonction...</span>
+                </div>
+              </div>
+            `
+          },
+          {
+            id: 3,
+            shortCat: '03 • CRYPTO',
+            category: 'CRYPTOGRAPHY (MASQUE XOR)',
+            name: 'Liaison Solis-9',
+            title: 'Énigme 3 — Déchiffrement XOR de la Directive',
+            shortDesc: 'Appliquez la clé XOR (0x2A) pour révéler l\'ordre de stabilisation.',
+            acceptedAnswers: ['STABILISER-AXE'],
+            placeholder: 'Ex: STABILISER-...',
+            hints: [
+              "Indice 1 : Chaque octet intercepté a été chiffré avec l'opérateur logique XOR et la clé hexadécimale 0x2A (42 en décimal).",
+              "Indice 2 : Saisissez '42' dans le décodeur XOR ci-dessous pour révéler 'STABILISER-AXE'."
+            ],
+            renderHTML: () => `
+              <div class="space-y-4">
+                <p class="text-slate-300 leading-relaxed">
+                  La directive finale de stabilisation orbitale a été chiffrée octet par octet avec la clé <strong class="text-amber-300">XOR = 42 (0x2A)</strong>. Utilisez le module XOR ci-dessous pour restaurer l'ordre en clair.
+                </p>
+                <div class="rounded-xl bg-[#040812] border border-slate-700/80 p-3 font-mono text-xs text-amber-300">
+                  Octets chiffrés : <span class="text-slate-200">121, 126, 107, 104, 99, 102, 99, 121, 111, 120, 7, 107, 114, 111</span>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-900/90 border border-cyan-500/25 space-y-3">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-mono font-bold text-cyan-300">🔑 DÉCODEUR XOR (CLÉ ENTIÈRE 0–255)</span>
+                    <input type="number" min="0" max="255" placeholder="Clé (ex: 42)" oninput="runXor([121,126,107,104,99,102,99,121,111,120,7,107,114,111], this.value)" class="w-32 px-3 py-1.5 rounded-lg bg-[#040812] border border-slate-700 font-mono text-xs text-cyan-200 outline-none focus:border-cyan-400" />
+                  </div>
+                  <div class="p-3 rounded-lg bg-[#040812] border border-slate-700 flex items-center justify-between font-mono">
+                    <span class="text-xs text-slate-400">DIRECTIVE DÉCHIFFRÉE :</span>
+                    <span id="xor-out" class="text-sm font-bold text-emerald-400 select-all">En attente de la clé...</span>
+                  </div>
+                </div>
+              </div>
+            `
+          }
+        ]
+      },
+
+      {
+        id: 'offshore',
+        shortName: 'Éolien-Mer',
+        badge: 'SCÉNARIO C • PARC ÉOLIEN OFFSHORE',
+        title: 'Sabotage du Parc Éolien Offshore',
+        brief: "Une intrusion cible les éoliennes maritimes TerraPulse. Identifiez le compte pirate dans le jeton JWT exposé, repérez le domaine malveillant dans les requêtes DNS et calculez le code d'arrêt d'urgence.",
+        subsystems: [
+          { name: 'API Authentification Parc', sector: 'Sous-Station Mer', badVal: 'Jeton JWT Forgé', goodVal: 'JWT Révoqué • OK', badMetric: 'ROGUE_USER', goodMetric: 'AUTH_OK' },
+          { name: 'Passerelle DNS Offshore', sector: 'Relais Fibre', badVal: 'Tunnel DNS Actif', goodVal: 'Domaine C2 Bloqué', badMetric: 'DNS_TUNNEL', goodMetric: 'CLEAN' },
+          { name: 'Frein Aérodynamique #08', sector: 'Turbine Offshore', badVal: 'Survitesse Critique', goodVal: '14 RPM • Stabilisé', badMetric: 'OVERSPEED', goodMetric: '14 RPM' }
+        ],
+        enigmas: [
+          {
+            id: 1,
+            shortCat: '01 • WEB / JWT',
+            category: 'WEB SECURITY (INSPECTION JWT)',
+            name: 'Passerelle JWT',
+            title: 'Énigme 1 — Identification du Compte Pirate (JWT)',
+            shortDesc: 'Décodez le payload Base64 du jeton d\'session pour trouver l\'intrus.',
+            acceptedAnswers: ['WIND_ROOT_99', 'wind_root_99'],
+            placeholder: 'Identifiant utilisateur pirate...',
+            hints: [
+              "Indice 1 : Un jeton JWT est composé de 3 parties séparées par des points : Header.Payload.Signature (encodées en Base64).",
+              "Indice 2 : Décodez la partie Payload 'eyJ1c2VyIjoid2luZF9yb290Xzk5Iiwicm9sZSI6InN1cGVyYWRtaW4ifQ==' : l'utilisateur est 'wind_root_99'."
+            ],
+            renderHTML: () => `
+              <div class="space-y-4">
+                <p class="text-slate-300 leading-relaxed">
+                  Un jeton d'authentification <strong class="text-cyan-300">JWT</strong> avec privilèges administrateur a été utilisé pour modifier l'orientation des pales. Décodez son <strong>Payload Base64</strong> afin d'identifier le nom du compte pirate à bannir.
+                </p>
+                <div class="rounded-xl bg-[#040812] border border-slate-700/80 p-3.5 font-mono text-xs text-slate-300 break-all">
+                  <div class="text-slate-500 mb-1">// Jeton JWT intercepté (Partie Payload surlignée) :</div>
+                  <span class="text-slate-500">eyJhbGciOiJub25lIn0.</span><span class="bg-amber-500/20 text-amber-200 px-1 rounded select-all">eyJ1c2VyIjoid2luZF9yb290Xzk5Iiwicm9sZSI6InN1cGVyYWRtaW4ifQ==</span><span class="text-slate-500">.unsigned</span>
+                </div>
+                <div class="p-3.5 rounded-xl bg-slate-900/90 border border-cyan-500/25 space-y-2.5">
+                  <div class="flex items-center justify-between">
+                    <span class="text-xs font-mono font-bold text-cyan-300">🛠️ DÉCODEUR PAYLOAD JWT (BASE64)</span>
+                    <button type="button" onclick="setToolInput('b64-in', 'eyJ1c2VyIjoid2luZF9yb290Xzk5Iiwicm9sZSI6InN1cGVyYWRtaW4ifQ==', runB64)" class="text-[11px] font-mono text-cyan-400 hover:underline">
+                      Décoder le Payload
+                    </button>
+                  </div>
+                  <div class="flex flex-col sm:flex-row gap-2">
+                    <input id="b64-in" type="text" placeholder="Collez le Payload Base64..." oninput="runB64()" class="flex-1 px-3 py-2 rounded-lg bg-[#040812] border border-slate-700 font-mono text-xs text-white outline-none focus:border-cyan-400" />
+                    <div class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-800 font-mono text-xs text-emerald-400 flex items-center min-w-[210px]">
+                      <span id="b64-out">JSON décodé...</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `
+          },
+          {
+            id: 2,
+            shortCat: '02 • DNS / NET',
+            category: 'NETWORK SECURITY (ANALYSE DNS)',
+            name: 'Relais DNS',
+            title: 'Énigme 2 — Repérage du Domaine de Commande (C2)',
+            shortDesc: 'Repérez le sous-domaine suspect dans le journal de requêtes DNS.',
+            acceptedAnswers: ['CTRL-DELTA.DARKGRID.NET', 'ctrl-delta.darkgrid.net'],
+            placeholder: 'Ex: sous-domaine.domaine.net',
+            hints: [
+              "Indice 1 : Les domaines légitimes de la plateforme se terminent tous par '.terrapulse.fr'.",
+              "Indice 2 : La requête suspecte pointe vers le domaine externe 'ctrl-delta.darkgrid.net'."
+            ],
+            renderHTML: () => `
+              <div class="space-y-4">
+                <p class="text-slate-300 leading-relaxed">
+                  Le pare-feu DNS a enregistré plusieurs résolutions de noms depuis le parc éolien. Identifiez le <strong class="text-rose-400">nom de domaine malveillant externe</strong> contacté par le malware.
+                </p>
+                <div class="rounded-xl bg-[#040812] border border-slate-700/80 p-3.5 font-mono text-xs space-y-1.5">
+                  <div class="text-emerald-400">[02:11:04] QUERY A api.terrapulse.fr → 10.20.0.10 (OK)</div>
+                  <div class="text-emerald-400">[02:11:09] QUERY A meteo-sync.terrapulse.fr → 10.20.0.18 (OK)</div>
+                  <div class="text-rose-400 font-bold bg-rose-950/30 px-2 py-1 rounded">[02:11:12] QUERY TXT <span class="underline select-all">ctrl-delta.darkgrid.net</span> → 185.44.12.9 (ALERTE C2)</div>
+                  <div class="text-emerald-400">[02:11:15] QUERY A ntp.terrapulse.fr → 10.20.0.2 (OK)</div>
+                </div>
+              </div>
+            `
+          },
+          {
+            id: 3,
+            shortCat: '03 • REVERSE',
+            category: 'REVERSE ENGINEERING & LOGIQUE',
+            name: 'Frein Turbine #08',
+            title: 'Énigme 3 — Code d\'Arrêt d\'Urgence des Pales',
+            shortDesc: 'Calculez la valeur finale du script de sécurité pour activer le frein.',
+            acceptedAnswers: ['FREIN-URGENCE-8'],
+            placeholder: 'Ex: FREIN-URGENCE-?',
+            hints: [
+              "Indice 1 : Évaluez l'expression arithmétique : (24 / 3) + (5 % 2) - 1.",
+              "Indice 2 : 8 + 1 - 1 = 8. Le code complet est 'FREIN-URGENCE-8'."
+            ],
+            renderHTML: () => `
+              <div class="space-y-4">
+                <p class="text-slate-300 leading-relaxed">
+                  Pour stopper la survitesse de la turbine #08, entrez le code au format <code class="px-1.5 py-0.5 rounded bg-slate-800 text-cyan-300 font-mono">FREIN-URGENCE-[N]</code> où <strong>[N]</strong> est le résultat retourné par la fonction ci-dessous :
+                </p>
+                <div class="rounded-xl bg-[#040812] border border-slate-700/80 p-3.5 font-mono text-xs text-slate-300">
+                  <pre class="overflow-x-auto leading-relaxed"><code><span class="text-purple-400">def</span> <span class="text-cyan-300">compute_brake_index</span>():
+    a = 24 // 3   <span class="text-slate-500"># Division entière</span>
+    b = 5 % 2     <span class="text-slate-500"># Modulo (reste)</span>
+    <span class="text-purple-400">return</span> a + b - 1</code></pre>
+                </div>
+              </div>
+            `
+          }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & WIN/LOSE GAME CONTROLLER
+    // =========================================================================
+    const MISSION_DURATION_SECONDS = 270; // 04:30 countdown
+    const MAX_INTEGRITY = 3;
+
+    const state = {
+      currentView: 'escape',
+      scenarioIndex: 0,
+      solved: { 1: false, 2: false, 3: false },
+      hintsUsed: { 1: 0, 2: 0, 3: 0 },
+      timeLeft: MISSION_DURATION_SECONDS,
+      integrity: MAX_INTEGRITY,
+      gameOver: false,
+      activeEnigmaId: null,
+      timerHandle: null,
+      soundEnabled: true,
+      // 2D Interactive Room State
+      drone: { x: 0.5, y: 0.78, targetX: 0.5, targetY: 0.78 },
+      hoveredStation: null,
+      particles: [],
+      packets: []
+    };
+
+    function getCurrentScenario() {
+      return SCENARIOS[state.scenarioIndex];
+    }
+
+    function isMissionWon() {
+      return state.solved[1] && state.solved[2] && state.solved[3];
+    }
+
+    // =========================================================================
+    // 3. WEB AUDIO SYNTHESIZER (Zero External Assets)
+    // =========================================================================
+    let audioCtx = null;
+
+    function playTone(freq, type = 'sine', duration = 0.12, volume = 0.08) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(volume, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function playSuccessJingle() {
+      playTone(523.25, 'triangle', 0.12, 0.1);
+      setTimeout(() => playTone(659.25, 'triangle', 0.14, 0.1), 90);
+      setTimeout(() => playTone(783.99, 'triangle', 0.24, 0.12), 180);
+    }
+
+    function playErrorBuzz() {
+      playTone(170, 'sawtooth', 0.16, 0.09);
+      setTimeout(() => playTone(130, 'sawtooth', 0.22, 0.09), 110);
+    }
+
+    function playVictoryFanfare() {
+      [523.25, 659.25, 783.99, 1046.50].forEach((n, idx) => {
+        setTimeout(() => playTone(n, 'triangle', 0.3, 0.12), idx * 125);
+      });
+    }
+
+    function toggleAudio() {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundEnabled);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', state.soundEnabled);
+      if (state.soundEnabled) playTone(600, 'sine', 0.08, 0.05);
+    }
+
+    // =========================================================================
+    // 4. SCENARIO INITIALIZATION & RESET ENGINE (Cycles to a New Challenge!)
+    // =========================================================================
+    function resetWithNewScenario(advanceScenario = true) {
+      closeEnigmaModal();
+      closeEndgameModal();
+
+      if (advanceScenario) {
+        // Pick a different scenario than the current one
+        state.scenarioIndex = (state.scenarioIndex + 1) % SCENARIOS.length;
+      }
+
+      state.solved = { 1: false, 2: false, 3: false };
+      state.hintsUsed = { 1: 0, 2: 0, 3: 0 };
+      state.timeLeft = MISSION_DURATION_SECONDS;
+      state.integrity = MAX_INTEGRITY;
+      state.gameOver = false;
+      state.activeEnigmaId = null;
+      state.drone = { x: 0.5, y: 0.78, targetX: 0.5, targetY: 0.78 };
+
+      const sc = getCurrentScenario();
+      document.getElementById('soc-log-feed').innerHTML = '';
+      addSocLog(`Nouvelle mission chargée : ${sc.title}`, 'info');
+      addSocLog(`3 anomalies détectées sur les sous-systèmes TerraPulse.`, 'error');
+
+      renderScenarioContent();
+      syncAllUI();
+      startMissionTimer();
+
+      if (advanceScenario) {
+        playTone(640, 'sine', 0.1, 0.07);
+        showToast(`🔄 ${sc.title}`, 'Nouveau scénario d\'évasion initialisé (04:30).', 'info');
+      }
+    }
+
+    function startMissionTimer() {
+      if (state.timerHandle) clearInterval(state.timerHandle);
+      updateTimerDisplay();
+
+      state.timerHandle = setInterval(() => {
+        if (state.gameOver || isMissionWon()) {
+          clearInterval(state.timerHandle);
+          return;
+        }
+        state.timeLeft--;
+        updateTimerDisplay();
+
+        if (state.timeLeft <= 0) {
+          state.timeLeft = 0;
+          updateTimerDisplay();
+          triggerLoseState("Le compte à rebours a expiré avant le rétablissement des systèmes.");
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = String(Math.floor(state.timeLeft / 60)).padStart(2, '0');
+      const secs = String(state.timeLeft % 60).padStart(2, '0');
+      const el = document.getElementById('countdown-display');
+      el.textContent = `${mins}:${secs}`;
+
+      if (isMissionWon()) {
+        el.className = 'text-emerald-400 font-bold text-sm';
+      } else if (state.timeLeft <= 45) {
+        el.className = 'text-rose-400 font-bold text-sm animate-ping';
+      } else {
+        el.className = 'text-rose-400 font-bold text-sm';
+      }
+    }
+
+    function triggerLoseState(reason) {
+      if (state.gameOver) return;
+      state.gameOver = true;
+      clearInterval(state.timerHandle);
+      closeEnigmaModal();
+      playErrorBuzz();
+      addSocLog(`ÉCHEC MISSION : ${reason}`, 'error');
+
+      const sc = getCurrentScenario();
+      const card = document.getElementById('endgame-card');
+      card.className = 'glass-panel-danger w-full max-w-xl rounded-3xl p-6 sm:p-8 text-center space-y-5 relative overflow-hidden animate-fadeIn';
+
+      document.getElementById('endgame-icon').className = 'w-16 h-16 mx-auto rounded-2xl bg-rose-500/20 border border-rose-400/50 flex items-center justify-center text-rose-400 shadow-lg';
+      document.getElementById('endgame-icon').innerHTML = `
+        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+        </svg>`;
+
+      document.getElementById('endgame-badge').textContent = 'VERROUILLAGE CRITIQUE • ÉCHEC';
+      document.getElementById('endgame-badge').className = 'px-3 py-1 rounded-full text-xs font-mono font-bold bg-rose-500/20 text-rose-300 border border-rose-400/30';
+      document.getElementById('endgame-title').textContent = 'Intrusion Non Neutralisée';
+      document.getElementById('endgame-desc').textContent = reason;
+
+      document.getElementById('endgame-time').textContent = document.getElementById('countdown-display').textContent;
+      document.getElementById('endgame-integrity').textContent = `${state.integrity} / 3`;
+      document.getElementById('endgame-scenario').textContent = sc.shortName;
+
+      const modal = document.getElementById('endgame-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function triggerWinState() {
+      state.gameOver = true;
+      clearInterval(state.timerHandle);
+      playVictoryFanfare();
+      spawnBurstParticles(0.5, 0.45, '#00f0ff', 75);
+
+      const sc = getCurrentScenario();
+      const card = document.getElementById('endgame-card');
+      card.className = 'glass-panel-secure w-full max-w-xl rounded-3xl p-6 sm:p-8 text-center space-y-5 relative overflow-hidden animate-fadeIn';
+
+      document.getElementById('endgame-icon').className = 'w-16 h-16 mx-auto rounded-2xl bg-emerald-500/20 border border-emerald-400/50 flex items-center justify-center text-emerald-400 shadow-lg';
+      document.getElementById('endgame-icon').innerHTML = `
+        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+        </svg>`;
+
+      document.getElementById('endgame-badge').textContent = 'ÉVASION NUMÉRIQUE RÉUSSIE';
+      document.getElementById('endgame-badge').className = 'px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+      document.getElementById('endgame-title').textContent = 'Système TerraPulse Restauré !';
+      document.getElementById('endgame-desc').textContent = `Bravo ! Vous avez résolu les 3 énigmes du scénario "${sc.title}" et sécurisé l'ensemble des capteurs.`;
+
+      document.getElementById('endgame-time').textContent = document.getElementById('countdown-display').textContent;
+      document.getElementById('endgame-integrity').textContent = `${state.integrity} / 3`;
+      document.getElementById('endgame-scenario').textContent = sc.shortName;
+
+      const modal = document.getElementById('endgame-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeEndgameModal() {
+      const modal = document.getElementById('endgame-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function closeEndgameAndOpenDashboard() {
+      closeEndgameModal();
+      switchView('dashboard');
+    }
+
+    // =========================================================================
+    // 5. UI RENDERING & REAL-TIME SYNC BETWEEN MAIN APP & ESCAPE CHALLENGE
+    // =========================================================================
+    function renderScenarioContent() {
+      const sc = getCurrentScenario();
+      document.getElementById('scenario-badge').textContent = sc.badge;
+      document.getElementById('scenario-title').textContent = sc.title;
+      document.getElementById('scenario-brief').textContent = sc.brief;
+      document.getElementById('dash-scenario-label').textContent = `Mission : ${sc.title}`;
+
+      // Stepper labels & Right Sidebar Cards
+      const listContainer = document.getElementById('enigma-cards-list');
+      listContainer.innerHTML = '';
+
+      sc.enigmas.forEach((en) => {
+        document.getElementById(`step-cat-${en.id}`).textContent = en.shortCat;
+        document.getElementById(`step-name-${en.id}`).textContent = en.name;
+
+        const card = document.createElement('div');
+        card.id = `list-card-${en.id}`;
+        card.onclick = () => openEnigmaModal(en.id);
+        card.className = 'p-3 rounded-xl bg-slate-900/85 border border-rose-500/40 hover:border-cyan-400 cursor-pointer transition flex items-center justify-between gap-3';
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-bold text-cyan-400">Énigme ${en.id}</span>
+              <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">${en.shortCat.split('•')[1].trim()}</span>
+            </div>
+            <p class="text-sm font-semibold text-white mt-0.5">${en.name}</p>
+            <p class="text-xs text-slate-400">${en.shortDesc}</p>
+          </div>
+          <span id="list-badge-${en.id}" class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-rose-500/20 text-rose-400 shrink-0">PIRATÉ</span>
+        `;
+        listContainer.appendChild(card);
+      });
+    }
+
+    function syncAllUI() {
+      const sc = getCurrentScenario();
+      const solvedCount = Object.values(state.solved).filter(Boolean).length;
+      document.getElementById('nav-progress-pill').textContent = `${solvedCount}/3`;
+
+      // Update Integrity Shields
+      for (let i = 1; i <= 3; i++) {
+        const sh = document.getElementById(`shield-${i}`);
+        if (i <= state.integrity) {
+          sh.style.opacity = '1';
+          sh.style.filter = 'none';
+        } else {
+          sh.style.opacity = '0.25';
+          sh.style.filter = 'grayscale(100%)';
+        }
+      }
+
+      // Update Stepper, Sidebar List, and Main Dashboard KPI Cards per Enigma
+      const tbody = document.getElementById('dash-nodes-tbody');
+      tbody.innerHTML = '';
+
+      sc.enigmas.forEach((en, idx) => {
+        const isDone = state.solved[en.id];
+        const sub = sc.subsystems[idx];
+
+        // Stepper Pill
+        const stepCard = document.getElementById(`step-card-${en.id}`);
+        stepCard.className = isDone
+          ? 'text-left p-2.5 sm:p-3 rounded-xl bg-emerald-950/40 border border-emerald-500/50 hover:border-emerald-300 transition group'
+          : 'text-left p-2.5 sm:p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 hover:border-cyan-400 transition group';
+        document.getElementById(`step-cat-${en.id}`).className = isDone
+          ? 'text-[10px] font-mono font-bold text-emerald-400'
+          : 'text-[10px] font-mono font-bold text-rose-400';
+        document.getElementById(`step-dot-${en.id}`).className = isDone
+          ? 'w-2.5 h-2.5 rounded-full bg-emerald-400'
+          : 'w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse';
+
+        // Sidebar Card
+        const listCard = document.getElementById(`list-card-${en.id}`);
+        const listBadge = document.getElementById(`list-badge-${en.id}`);
+        if (listCard && listBadge) {
+          listCard.className = isDone
+            ? 'p-3 rounded-xl bg-emerald-950/25 border border-emerald-500/40 hover:border-emerald-400 cursor-pointer transition flex items-center justify-between gap-3'
+            : 'p-3 rounded-xl bg-slate-900/85 border border-rose-500/40 hover:border-cyan-400 cursor-pointer transition flex items-center justify-between gap-3';
+          listBadge.textContent = isDone ? 'SÉCURISÉ' : 'PIRATÉ';
+          listBadge.className = isDone
+            ? 'px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-emerald-500/20 text-emerald-400 shrink-0'
+            : 'px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-rose-500/20 text-rose-400 shrink-0';
+        }
+
+        // Main App KPI Card (1, 2, 3)
+        const kpiCard = document.getElementById(`kpi-card-${en.id}`);
+        kpiCard.className = isDone
+          ? 'glass-panel-secure rounded-2xl p-4 transition-all duration-500'
+          : 'glass-panel-danger rounded-2xl p-4 transition-all duration-500';
+        document.getElementById(`kpi-title-${en.id}`).textContent = sub.name;
+        document.getElementById(`kpi-title-${en.id}`).className = isDone ? 'text-emerald-300 font-medium' : 'text-rose-300 font-medium';
+        document.getElementById(`kpi-badge-${en.id}`).textContent = isDone ? 'SÉCURISÉ' : 'COMPROMIS';
+        document.getElementById(`kpi-badge-${en.id}`).className = isDone
+          ? 'px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-mono text-[10px]'
+          : 'px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-mono text-[10px]';
+        document.getElementById(`kpi-val-${en.id}`).textContent = isDone ? sub.goodMetric : sub.badMetric;
+        document.getElementById(`kpi-val-${en.id}`).className = isDone
+          ? 'text-2xl font-display font-bold text-emerald-400'
+          : 'text-2xl font-mono font-bold text-rose-400';
+        document.getElementById(`kpi-sub-${en.id}`).textContent = isDone ? 'Sous-système rétabli' : `Énigme ${en.id} requise`;
+        document.getElementById(`kpi-sub-${en.id}`).className = isDone ? 'text-xs text-emerald-300/80' : 'text-xs text-rose-300/80';
+        document.getElementById(`kpi-bar-${en.id}`).className = isDone
+          ? 'h-full bg-emerald-400 w-[100%] rounded-full'
+          : 'h-full bg-rose-500 w-[28%] rounded-full animate-pulse';
+
+        // Main App Table Row
+        const tr = document.createElement('tr');
+        tr.className = isDone ? 'bg-emerald-950/15 hover:bg-emerald-950/25 transition' : 'bg-rose-950/20 hover:bg-rose-950/30 transition';
+        tr.innerHTML = `
+          <td class="py-3 px-4 font-mono font-bold ${isDone ? 'text-emerald-400' : 'text-rose-400'}">${sub.name}</td>
+          <td class="py-3 px-4 text-slate-300">${sub.sector}</td>
+          <td class="py-3 px-4 font-mono ${isDone ? 'text-slate-200' : 'text-rose-300'}">${isDone ? sub.goodVal : sub.badVal}</td>
+          <td class="py-3 px-4">
+            ${isDone
+              ? '<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Sécurisé (En ligne)</span>'
+              : `<button onclick="switchView('escape'); openEnigmaModal(${en.id})" class="px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/50 hover:bg-rose-500 hover:text-white transition">Résoudre Énigme ${en.id} →</button>`
+            }
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // Global Top Navbar & Dashboard Banner State
+      const won = isMissionWon();
+      const globalBadge = document.getElementById('nav-global-badge');
+      const threatBadge = document.getElementById('soc-threat-badge');
+      const dashBanner = document.getElementById('dash-banner');
+
+      if (won) {
+        globalBadge.textContent = 'SYSTÈME SÉCURISÉ';
+        globalBadge.className = 'ml-1 px-2 py-0.5 text-[10px] font-mono font-bold rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+
+        threatBadge.textContent = 'MENACE NEUTRALISÉE';
+        threatBadge.className = 'px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+
+        dashBanner.className = 'glass-panel-secure rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 transition-all duration-500';
+        document.getElementById('dash-banner-icon').className = 'p-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 shrink-0 mt-0.5';
+        document.getElementById('dash-banner-tag').textContent = 'INFRASTRUCTURE RÉTABLIE';
+        document.getElementById('dash-banner-tag').className = 'px-2 py-0.5 text-[11px] font-mono font-bold uppercase rounded bg-emerald-500 text-slate-950';
+        document.getElementById('dash-banner-title').textContent = `${sc.title} — 100% Opérationnel`;
+        document.getElementById('dash-banner-desc').textContent = 'Toutes les failles ont été neutralisées. Les flux environnementaux et énergétiques TerraPulse sont à nouveau intègres.';
+        document.getElementById('dash-cta-btn').className = 'w-full lg:w-auto shrink-0 px-5 py-3 rounded-xl font-semibold text-sm bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-400/40 flex items-center justify-center gap-2 transition';
+        document.getElementById('dash-cta-btn').innerHTML = '<span>✓ Retourner au SOC 2D</span>';
+      } else {
+        globalBadge.textContent = 'ALERTE INTRUSION';
+        globalBadge.className = 'ml-1 px-2 py-0.5 text-[10px] font-mono font-bold rounded-full bg-rose-500/20 text-rose-400 border border-rose-500/40 animate-pulse';
+
+        threatBadge.textContent = 'ALERTE ACTIVE';
+        threatBadge.className = 'px-2 py-0.5 text-[10px] font-mono font-bold rounded bg-rose-500/20 text-rose-400 border border-rose-500/40';
+
+        dashBanner.className = 'glass-panel-danger rounded-2xl p-4 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 transition-all duration-500';
+        document.getElementById('dash-banner-icon').className = 'p-2.5 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-400 shrink-0 mt-0.5';
+        document.getElementById('dash-banner-tag').textContent = 'ALERTE CYBER CRITIQUE';
+        document.getElementById('dash-banner-tag').className = 'px-2 py-0.5 text-[11px] font-mono font-bold uppercase rounded bg-rose-500 text-white';
+        document.getElementById('dash-banner-title').textContent = `Intrusion détectée — ${sc.title}`;
+        document.getElementById('dash-banner-desc').textContent = 'Plusieurs sous-systèmes critiques affichent des anomalies. Basculez vers le Cyber Escape Challenge pour résoudre les 3 énigmes et rétablir le réseau.';
+        document.getElementById('dash-cta-btn').className = 'w-full lg:w-auto shrink-0 px-5 py-3 rounded-xl font-semibold text-sm bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white shadow-lg shadow-rose-600/25 border border-rose-400/40 flex items-center justify-center gap-2 transition transform hover:scale-[1.02]';
+        document.getElementById('dash-cta-btn').innerHTML = '<span>Intervenir dans le SOC (2D) →</span>';
+      }
+    }
+
+    function switchView(view) {
+      state.currentView = view;
+      playTone(460, 'sine', 0.06, 0.05);
+      const dash = document.getElementById('view-dashboard');
+      const esc = document.getElementById('view-escape');
+      const tabDash = document.getElementById('tab-dashboard');
+      const tabEsc = document.getElementById('tab-escape');
+
+      if (view === 'dashboard') {
+        dash.classList.remove('hidden');
+        esc.classList.add('hidden');
+        tabDash.className = 'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-cyan-500/20 text-cyan-300 border border-cyan-400/40';
+        tabEsc.className = 'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 text-slate-300 hover:text-white';
+      } else {
+        dash.classList.add('hidden');
+        esc.classList.remove('hidden');
+        tabDash.className = 'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all duration-200 text-slate-300 hover:text-white';
+        tabEsc.className = isMissionWon()
+          ? 'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+          : 'flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-rose-500/20 to-amber-500/20 text-rose-300 border border-rose-500/40 shadow-sm';
+        requestAnimationFrame(resizeCanvas);
+      }
+    }
+
+    // =========================================================================
+    // 6. ENIGMA MODAL & INTERACTIVE CYBER TOOLS
+    // =========================================================================
+    function openEnigmaModal(id) {
+      const sc = getCurrentScenario();
+      const enigma = sc.enigmas.find(e => e.id === id);
+      if (!enigma) return;
+
+      state.activeEnigmaId = id;
+      playTone(580, 'sine', 0.08, 0.06);
+
+      // Move 2D drone toward terminal
+      const stPos = getStations()[id - 1];
+      if (stPos) {
+        state.drone.targetX = stPos.x;
+        state.drone.targetY = Math.min(0.84, stPos.y + 0.16);
+      }
+
+      document.getElementById('modal-category-badge').textContent = enigma.category;
+      document.getElementById('modal-title').textContent = enigma.title;
+      document.getElementById('modal-body').innerHTML = enigma.renderHTML();
+
+      const input = document.getElementById('solution-input');
+      input.placeholder = enigma.placeholder;
+      input.value = state.solved[id] ? enigma.acceptedAnswers[0] : '';
+      input.disabled = state.solved[id] || state.gameOver;
+
+      const btn = document.getElementById('validate-btn');
+      if (state.solved[id]) {
+        btn.textContent = '✓ Résolu';
+        btn.className = 'px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-bold text-sm cursor-default shrink-0';
+      } else {
+        btn.textContent = 'Vérifier la Réponse';
+        btn.className = 'px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-sm shadow-lg shadow-cyan-500/20 transition shrink-0';
+      }
+
+      updateModalHints();
+
+      const modal = document.getElementById('enigma-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (!state.solved[id] && !state.gameOver) {
+        setTimeout(() => input.focus(), 60);
+      }
+    }
+
+    function closeEnigmaModal() {
+      const modal = document.getElementById('enigma-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      state.activeEnigmaId = null;
+    }
+
+    function updateModalHints() {
+      const id = state.activeEnigmaId;
+      if (!id) return;
+      const enigma = getCurrentScenario().enigmas.find(e => e.id === id);
+      const used = state.hintsUsed[id];
+      document.getElementById('hint-count').textContent = `${used}/2`;
+
+      const box = document.getElementById('modal-hint-box');
+      if (used > 0) {
+        box.classList.remove('hidden');
+        box.innerHTML = enigma.hints.slice(0, used).map(h => `<div>${h}</div>`).join('');
+      } else {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+      }
+    }
+
+    function revealNextHint() {
+      const id = state.activeEnigmaId;
+      if (!id || state.hintsUsed[id] >= 2) return;
+      state.hintsUsed[id]++;
+      playTone(490, 'triangle', 0.09, 0.06);
+      updateModalHints();
+      addSocLog(`Indice #${state.hintsUsed[id]} débloqué sur l'Énigme ${id}.`, 'info');
+    }
+
+    function handleSolutionSubmit(e) {
+      e.preventDefault();
+      const id = state.activeEnigmaId;
+      if (!id || state.solved[id] || state.gameOver) return;
+
+      const enigma = getCurrentScenario().enigmas.find(item => item.id === id);
+      const userVal = document.getElementById('solution-input').value.trim().toUpperCase();
+      const validSet = enigma.acceptedAnswers.map(a => a.toUpperCase());
+
+      if (!userVal) {
+        playErrorBuzz();
+        showToast('Saisie vide', 'Entrez votre réponse avant de vérifier.', 'error');
+        return;
+      }
+
+      if (validSet.includes(userVal)) {
+        state.solved[id] = true;
+        playSuccessJingle();
+        spawnBurstParticles(getStations()[id - 1].x, getStations()[id - 1].y, '#10b981', 38);
+        addSocLog(`Énigme ${id} (${enigma.name}) résolue ! Sous-système rétabli.`, 'success');
+        showToast(`✅ Énigme ${id} Résolue !`, `${enigma.name} est de nouveau sécurisé.`, 'success');
+
+        syncAllUI();
+        closeEnigmaModal();
+
+        if (isMissionWon()) {
+          setTimeout(triggerWinState, 450);
+        }
+      } else {
+        // Wrong answer drains 1 firewall shield!
+        state.integrity = Math.max(0, state.integrity - 1);
+        playErrorBuzz();
+        syncAllUI();
+
+        const modalCard = document.getElementById('enigma-modal-card');
+        modalCard.classList.remove('animate-shake');
+        void modalCard.offsetWidth;
+        modalCard.classList.add('animate-shake');
+
+        addSocLog(`Tentative rejetée sur Énigme ${id} (-1 Bouclier Intégrité).`, 'error');
+
+        if (state.integrity <= 0) {
+          triggerLoseState("Intégrité du pare-feu tombée à 0 suite à 3 tentatives erronées.");
+        } else {
+          showToast('❌ Réponse Incorrecte', `Bouclier endommagé (${state.integrity}/3 restants). Consultez les indices si besoin.`, 'error');
+        }
+      }
+    }
+
+    // =========================================================================
+    // 7. BUILT-IN INTERACTIVE FORENSICS & CRYPTO WORKBENCH HELPERS
+    // =========================================================================
+    function setToolInput(inputId, value, callback) {
+      const el = document.getElementById(inputId);
+      if (el) {
+        el.value = value;
+        callback();
+      }
+    }
+
+    function runB64() {
+      const inp = document.getElementById('b64-in');
+      const out = document.getElementById('b64-out');
+      if (!inp || !out) return;
+      try {
+        out.textContent = inp.value.trim() ? atob(inp.value.trim()) : 'Résultat...';
+      } catch (e) {
+        out.textContent = 'Format Base64 invalide';
+      }
+    }
+
+    function runHex() {
+      const inp = document.getElementById('hex-in');
+      const out = document.getElementById('hex-out');
+      if (!inp || !out) return;
+      const clean = inp.value.replace(/[^0-9A-Fa-f]/g, '');
+      if (!clean) {
+        out.textContent = 'Texte ASCII...';
+        return;
+      }
+      let str = '';
+      for (let i = 0; i < clean.length; i += 2) {
+        const byte = parseInt(clean.substr(i, 2), 16);
+        if (!isNaN(byte)) str += String.fromCharCode(byte);
+      }
+      out.textContent = str || '...';
+    }
+
+    function showPktDetail(text, isAlert) {
+      const box = document.getElementById('pkt-box');
+      if (!box) return;
+      playTone(isAlert ? 680 : 480, 'sine', 0.06, 0.05);
+      box.className = isAlert
+        ? 'p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 font-mono text-xs text-rose-200'
+        : 'p-3 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-emerald-300';
+      box.textContent = text;
+    }
+
+    function runCaesar(cipher, shiftStr) {
+      const shift = parseInt(shiftStr, 10);
+      document.getElementById('caesar-val').textContent = shift > 0 ? `+${shift}` : shift;
+      const res = cipher.split('').map(c => {
+        if (c >= 'A' && c <= 'Z') {
+          return String.fromCharCode(((c.charCodeAt(0) - 65 + shift + 26) % 26) + 65);
+        }
+        return c;
+      }).join('');
+      document.getElementById('caesar-out').textContent = res;
+    }
+
+    function testPinLogic(val) {
+      const out = document.getElementById('pin-test-out');
+      if (!out) return;
+      if (val.length < 4 || !/^\d{4}$/.test(val)) {
+        out.className = 'text-xs font-mono text-slate-400';
+        out.textContent = 'Entrez 4 chiffres pour tester...';
+        return;
+      }
+      const [d1, d2, d3, d4] = val.split('').map(Number);
+      const ok = (d1 === 4) && (d1 + d2 === 13) && (d3 === 1) && (d4 === d1 - 2);
+      out.className = ok ? 'text-xs font-mono font-bold text-emerald-400' : 'text-xs font-mono text-rose-400';
+      out.textContent = ok ? `✓ PIN ${val} VALIDE ! Saisissez-le ci-dessous.` : `✗ PIN ${val} rejeté par checkThrusterPin()`;
+    }
+
+    function runXor(bytes, keyStr) {
+      const out = document.getElementById('xor-out');
+      if (!out) return;
+      const k = parseInt(keyStr, 10);
+      if (isNaN(k) || k < 0 || k > 255) {
+        out.textContent = 'Entrez une clé valide (0-255)...';
+        return;
+      }
+      out.textContent = bytes.map(b => String.fromCharCode(b ^ k)).join('');
+    }
+
+    // =========================================================================
+    // 8. HELPERS: LOGS & TOASTS
+    // =========================================================================
+    function addSocLog(msg, type = 'info') {
+      const feed = document.getElementById('soc-log-feed');
+      if (!feed) return;
+      const div = document.createElement('div');
+      const t = document.getElementById('countdown-display').textContent;
+      div.className = type === 'success' ? 'text-emerald-400' : type === 'error' ? 'text-rose-400' : 'text-cyan-300';
+      div.textContent = `[${t}] ${msg}`;
+      feed.prepend(div);
+    }
+
+    function showToast(title, sub, variant = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const cls = variant === 'success'
+        ? 'border-emerald-400/50 bg-emerald-950/90 text-emerald-100'
+        : variant === 'error'
+          ? 'border-rose-500/50 bg-rose-950/90 text-rose-100'
+          : 'border-cyan-400/50 bg-slate-900/95 text-slate-100';
+      el.className = `pointer-events-auto p-3.5 rounded-xl border shadow-xl backdrop-blur-md transition-all duration-300 ${cls}`;
+      el.innerHTML = `<div class="font-display font-bold text-xs sm:text-sm">${title}</div><div class="text-xs opacity-90 mt-0.5">${sub}</div>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
+
+    // =========================================================================
+    // 9. INTERACTIVE 2D SERVER ROOM CANVAS ENGINE (60 FPS)
+    // =========================================================================
+    const canvas = document.getElementById('soc-canvas');
+    const ctx = canvas.getContext('2d');
+    let cw = 800;
+    let ch = 445;
+
+    function getStations() {
+      const sc = getCurrentScenario();
+      return [
+        { id: 1, x: 0.21, y: 0.43, label: sc.enigmas[0].name.toUpperCase(), sub: sc.enigmas[0].shortCat },
+        { id: 2, x: 0.50, y: 0.33, label: sc.enigmas[1].name.toUpperCase(), sub: sc.enigmas[1].shortCat },
+        { id: 3, x: 0.79, y: 0.43, label: sc.enigmas[2].name.toUpperCase(), sub: sc.enigmas[2].shortCat }
+      ];
+    }
+
+    function resizeCanvas() {
+      const box = document.getElementById('canvas-container');
+      if (!box) return;
+      const rect = box.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      cw = rect.width || 800;
+      ch = rect.height || 445;
+      canvas.width = cw * dpr;
+      canvas.height = ch * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function spawnBurstParticles(normX, normY, color, count = 28) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const spd = 1.2 + Math.random() * 3.6;
+        state.particles.push({
+          x: normX * cw,
+          y: normY * ch,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          life: 1.0,
+          color
+        });
+      }
+    }
+
+    function initPackets() {
+      state.packets = [];
+      for (let i = 0; i < 15; i++) {
+        state.packets.push({
+          stationId: (i % 3) + 1,
+          progress: Math.random(),
+          speed: 0.004 + Math.random() * 0.004
+        });
+      }
+    }
+
+    canvas.addEventListener('mousemove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) / rect.width;
+      const my = (e.clientY - rect.top) / rect.height;
+
+      let hov = null;
+      getStations().forEach(st => {
+        if (Math.hypot(mx - st.x, my - st.y) < 0.11) hov = st.id;
+      });
+      state.hoveredStation = hov;
+      canvas.style.cursor = hov ? 'pointer' : 'crosshair';
+    });
+
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = (e.clientX - rect.left) / rect.width;
+      const my = (e.clientY - rect.top) / rect.height;
+
+      state.drone.targetX = Math.max(0.08, Math.min(0.92, mx));
+      state.drone.targetY = Math.max(0.22, Math.min(0.88, my));
+      playTone(330, 'sine', 0.05, 0.04);
+
+      getStations().forEach(st => {
+        if (Math.hypot(mx - st.x, my - st.y) < 0.11) {
+          openEnigmaModal(st.id);
+        }
+      });
+    });
+
+    function drawRoundedRect(x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function renderLoop(ts) {
+      const t = ts * 0.001;
+      ctx.clearRect(0, 0, cw, ch);
+
+      const won = isMissionWon();
+
+      // 1. Background Radial Gradient
+      const bg = ctx.createRadialGradient(cw * 0.5, ch * 0.45, 20, cw * 0.5, ch * 0.5, cw * 0.75);
+      bg.addColorStop(0, won ? '#072426' : '#180c1e');
+      bg.addColorStop(1, '#040812');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, cw, ch);
+
+      // 2. Perspective Control Room Floor Grid
+      ctx.strokeStyle = won ? 'rgba(16, 185, 129, 0.13)' : 'rgba(0, 240, 255, 0.09)';
+      ctx.lineWidth = 1;
+      const horizonY = ch * 0.22;
+      for (let i = 0; i <= 12; i++) {
+        const r = i / 12;
+        ctx.beginPath();
+        ctx.moveTo(cw * (0.14 + r * 0.72), horizonY);
+        ctx.lineTo(cw * (-0.12 + r * 1.24), ch);
+        ctx.stroke();
+      }
+      for (let j = 1; j <= 6; j++) {
+        const y = horizonY + Math.pow(j / 6, 1.35) * (ch - horizonY);
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(cw, y);
+        ctx.stroke();
+      }
+
+      // 3. Central TerraPulse Core Hub
+      const coreX = cw * 0.5;
+      const coreY = ch * 0.78;
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(coreX, coreY, 64, 24, 0, 0, Math.PI * 2);
+      ctx.fillStyle = won ? 'rgba(16, 185, 129, 0.18)' : 'rgba(0, 240, 255, 0.12)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = won ? '#10b981' : '#00f0ff';
+      ctx.stroke();
+
+      ctx.fillStyle = '#f1f5f9';
+      ctx.font = '700 10px "JetBrains Mono", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(won ? 'CORE: SÉCURISÉ' : 'NOYAU TERRAPULSE', coreX, coreY + 4);
+      ctx.restore();
+
+      // 4. Fiber-Optic Conduits & Flowing Data Packets
+      const stations = getStations();
+      stations.forEach(st => {
+        const sx = st.x * cw;
+        const sy = st.y * ch + 30;
+        const solved = state.solved[st.id];
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(sx, (sy + coreY) * 0.55);
+        ctx.lineTo(coreX, coreY);
+        ctx.strokeStyle = solved ? 'rgba(16, 185, 129, 0.55)' : 'rgba(255, 59, 92, 0.48)';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+      });
+
+      state.packets.forEach(pkt => {
+        pkt.progress += pkt.speed;
+        if (pkt.progress > 1) pkt.progress = 0;
+        const st = stations[pkt.stationId - 1];
+        const sx = st.x * cw;
+        const sy = st.y * ch + 30;
+        const midY = (sy + coreY) * 0.55;
+
+        let px, py;
+        if (pkt.progress < 0.45) {
+          const p = pkt.progress / 0.45;
+          px = sx;
+          py = sy + (midY - sy) * p;
+        } else {
+          const p = (pkt.progress - 0.45) / 0.55;
+          px = sx + (coreX - sx) * p;
+          py = midY + (coreY - midY) * p;
+        }
+
+        ctx.beginPath();
+        ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = state.solved[pkt.stationId] ? '#34d399' : '#ff3b5c';
+        ctx.fill();
+      });
+
+      // 5. Render the 3 Interactive Terminal Racks
+      stations.forEach(st => {
+        const sx = st.x * cw;
+        const sy = st.y * ch;
+        const solved = state.solved[st.id];
+        const hov = state.hoveredStation === st.id;
+        const accent = solved ? '#10b981' : '#ff3b5c';
+        const pulse = 0.5 + 0.5 * Math.sin(t * 4 + st.id);
+
+        const rackW = Math.min(126, cw * 0.23);
+        const rackH = 88;
+        const rx = sx - rackW / 2;
+        const ry = sy - rackH / 2;
+
+        ctx.save();
+        ctx.shadowColor = accent;
+        ctx.shadowBlur = hov ? 24 : (10 + pulse * 8);
+        drawRoundedRect(rx, ry, rackW, rackH, 10);
+        ctx.fillStyle = solved ? '#08241f' : '#250c19';
+        ctx.fill();
+        ctx.lineWidth = hov ? 2.5 : 1.8;
+        ctx.strokeStyle = hov ? '#00f0ff' : accent;
+        ctx.stroke();
+        ctx.restore();
+
+        // Server Blades & Blinking LEDs
+        for (let b = 0; b < 3; b++) {
+          const by = ry + 13 + b * 16;
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+          ctx.fillRect(rx + 10, by, rackW - 20, 10);
+
+          ctx.beginPath();
+          ctx.arc(rx + 17, by + 5, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = solved ? '#10b981' : ((Math.floor(t * 5 + b) % 2 === 0) ? '#ff3b5c' : '#f59e0b');
+          ctx.fill();
+        }
+
+        // Floating Status Pill
+        const badgeW = 80;
+        const badgeH = 20;
+        const floatY = Math.sin(t * 3 + st.id) * 3;
+        drawRoundedRect(sx - badgeW / 2, ry - 28 + floatY, badgeW, badgeH, 6);
+        ctx.fillStyle = solved ? '#10b981' : '#ff3b5c';
+        ctx.fill();
+
+        ctx.fillStyle = solved ? '#022c22' : '#ffffff';
+        ctx.font = '700 10px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(solved ? '✓ SÉCURISÉ' : '[!] PIRATÉ', sx, ry - 15 + floatY);
+
+        // Terminal Title & Category
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 11px "Space Grotesk", sans-serif';
+        ctx.fillText(st.label, sx, ry + rackH + 16);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '500 10px "JetBrains Mono", monospace';
+        ctx.fillText(st.sub, sx, ry + rackH + 29);
+      });
+
+      // 6. Autonomous Security Drone
+      state.drone.x += (state.drone.targetX - state.drone.x) * 0.08;
+      state.drone.y += (state.drone.targetY - state.drone.y) * 0.08;
+      const dx = state.drone.x * cw;
+      const dy = state.drone.y * ch + Math.sin(t * 4) * 3;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(dx, dy);
+      ctx.lineTo(dx - 22, dy - 32);
+      ctx.lineTo(dx + 22, dy - 32);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(0, 240, 255, 0.13)';
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(dx, dy, 11, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a';
+      ctx.fill();
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#00f0ff';
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.arc(dx, dy, 4, 0, Math.PI * 2);
+      ctx.fillStyle = '#00f0ff';
+      ctx.fill();
+      ctx.restore();
+
+      // 7. Celebration Particles
+      for (let i = state.particles.length - 1; i >= 0; i--) {
+        const p = state.particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= 0.02;
+        if (p.life <= 0) {
+          state.particles.splice(i, 1);
+          continue;
+        }
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    // =========================================================================
+    // 10. BOOTSTRAP ON WINDOW LOAD
+    // =========================================================================
+    window.onload = function () {
+      resizeCanvas();
+      initPackets();
+      window.addEventListener('resize', resizeCanvas);
+      resetWithNewScenario(false);
+      requestAnimationFrame(renderLoop);
+    };
+  </script>
+</body>
+</html>
