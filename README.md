@@ -105,20 +105,3 @@ Vous pouvez aussi simplement double-cliquer sur `Cyber_Escape_Challenge.html`.
 .
 ├── Cyber_Escape_Challenge.html   # Application complète (HTML + CSS + JS)
 └── README.md
-```
-
----
-
-## 👥 Équipe
-
-Projet réalisé dans le cadre de la **Nuit de l'Info** — hub **SupNum**.
-
-- _Nom 1_
-- _Nom 2_
-- _Nom 3_
-
----
-
-## 📄 Licence
-
-Projet réalisé à des fins pédagogiques et de démonstration. Ajoutez ici la licence de votre choix (ex. MIT).
